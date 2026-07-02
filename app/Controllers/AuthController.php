@@ -18,7 +18,7 @@ class AuthController{
             exit;
         }
 
-        $erro = $_SESSION['erro_login'] ?? null;
+        $erroLogin = $_SESSION['erro_login'] ?? null;
         $mensagem = $_SESSION['mensagem'] ?? null;
 
         unset($_SESSION['erro_login'], $_SESSION['mensagem']);
@@ -59,11 +59,19 @@ class AuthController{
 
         $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if(
-            !$usuario
-            || $usuario['status'] !== 'ativo'
-            || !password_verify($senha, $usuario['senha'])
-        ) {
+        if (!$usuario) {
+            $_SESSION['erro_login'] = 'Usuário não encontrado.';
+            header('Location: ?controller=auth&action=login');
+            exit;
+        }
+
+        if ($usuario['status'] !== 'ativo') {
+            $_SESSION['erro_login'] = 'Este usuário está inativo. Entre em contato com o administrador.';
+            header('Location: ?controller=auth&action=login');
+            exit;
+        }
+
+        if (!password_verify($senha, $usuario['senha'])) {
             $_SESSION['erro_login'] = 'E-mail ou senha inválidos.';
             header('Location: ?controller=auth&action=login');
             exit;

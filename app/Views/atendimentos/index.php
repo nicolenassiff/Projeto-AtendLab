@@ -25,7 +25,6 @@ require_once __DIR__ . '/../layouts/header.php';
         <h2 class="h5 mb-3" id="tituloFormulario">Novo atendimento</h2>
 
         <form id="formAtendimento">
-            <input type="hidden" name="usuario_id" value="1">
             <input type="hidden" name="id" id="atendimentoId">
 
             <div class="row g-3">
@@ -155,6 +154,22 @@ function fecharFormulario() {
   formAtendimento.reset();
 }
 
+function botoesAcaoAtendimento(id) {
+  if (typeof perfilUsuario === 'undefined' || perfilUsuario === 'aluno') return '-';
+
+  return `
+    <button class="btn btn-sm btn-outline-secondary me-1" onclick="editarAtendimento(${id})">
+        Editar
+    </button>
+    <button class="btn btn-sm btn-outline-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#modalStatus"
+            onclick="alterarStatus(${id})">
+        Status
+    </button>
+  `;
+}
+
 function labelRegistro(obj, ...keys) {
   for (const key of keys) {
     if (obj[key] !== undefined && obj[key] !== null) {
@@ -232,17 +247,7 @@ async function carregarAtendimentos() {
             <td>${AtendeLabApi.escape(responsavel)}</td>
             <td>${dataFormatada}</td>
             <td><span class="badge ${classeStatus}">${labelStatus}</span></td>
-            <td class="text-end">
-            <button class="btn btn-sm btn-outline-secondary me-1" onclick="editarAtendimento(${id})">
-                Editar
-            </button>
-            <button class="btn btn-sm btn-outline-primary"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalStatus"
-                    onclick="alterarStatus(${id})">
-                Status
-            </button>
-            </td>
+            <td class="text-end">${botoesAcaoAtendimento(id)}</td>
         </tr>
         `;
     }).join('');

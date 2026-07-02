@@ -25,6 +25,14 @@ class PessoasController{
         return false;
     }
 
+    private function exigirAdmin(): bool {
+        if (($_SESSION['usuario']['perfil'] ?? null) !== 'admin') {
+            $this->json(['erro' => 'Acesso negado: apenas administradores podem gerenciar pessoas.'], 403);
+            return true;
+        }
+        return false;
+    }
+
     public function listar(): void{
         if ($this->barrarAluno()) return;
 
@@ -69,7 +77,7 @@ class PessoasController{
     }
 
     public function criar(): void{
-        if ($this->barrarAluno()) return;
+        if ($this->exigirAdmin()) return;
 
         $nome        = trim($_POST['nome'] ?? '');
         $documento   = trim($_POST['documento']    ?? '');
@@ -114,7 +122,7 @@ class PessoasController{
     }
 
     public function atualizar(): void{
-        if ($this->barrarAluno()) return;
+        if ($this->exigirAdmin()) return;
 
         $id          = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
         $nome        = trim($_POST['nome'] ?? '');
@@ -166,7 +174,7 @@ class PessoasController{
     }
 
     public function inativar(): void {
-        if ($this->barrarAluno()) return;
+        if ($this->exigirAdmin()) return;
 
         $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
 
@@ -184,7 +192,7 @@ class PessoasController{
     }
 
     public function reativar(): void {
-        if ($this->barrarAluno()) return;
+        if ($this->exigirAdmin()) return;
 
         $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
 

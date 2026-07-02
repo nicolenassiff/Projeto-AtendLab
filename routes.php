@@ -4,6 +4,8 @@ require_once __DIR__ . '/app/Controllers/PessoasController.php';
 require_once __DIR__ . '/app/Controllers/TiposAtendimentosController.php';
 require_once __DIR__ . '/app/Controllers/AtendimentosController.php';
 require_once __DIR__ . '/app/Controllers/AuthController.php';
+require_once __DIR__ . '/app/Controllers/FrontendController.php';
+require_once __DIR__ . '/app/Controllers/DashboardController.php';
 
 $controller = $_GET['controller'] ?? 'auth';
 $action = $_GET['action'] ?? 'login';
@@ -52,6 +54,9 @@ switch($controller) {
                 break;
             case 'inativar':
                 $usuarios->inativar();
+                break;
+            case 'reativar':
+                $usuarios->reativar();
                 break;
             case 'excluir':
                 $usuarios->excluir();
@@ -145,7 +150,6 @@ switch($controller) {
         }
         break;
     case 'dashboard':
-        require_once __DIR__ . '/app/Controllers/DashboardController.php';
         $dashboard = new DashboardController();
         switch ($action) {
          case 'resumo':
@@ -157,7 +161,7 @@ switch($controller) {
         }
         break;
     case 'frontend':
-        require_once __DIR__ . '/app/Controllers/FrontendController.php';
+        exigirAutenticacao();
         $frontend = new FrontendController();
         switch ($action) {
             case 'pessoas':
@@ -168,6 +172,9 @@ switch($controller) {
                 break;
             case 'atendimentos':
                 $frontend->atendimentos();
+                break;
+            case 'usuarios':
+                $frontend->usuarios();
                 break;
             default:
                 http_response_code(404);

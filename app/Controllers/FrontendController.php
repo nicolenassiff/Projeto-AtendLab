@@ -25,6 +25,12 @@ class FrontendController
         require __DIR__ . '/../Views/tipos-atendimentos/index.php';
     }
 
+    public function usuarios(): void
+    {
+        $this->verificarPermissao();
+        require __DIR__ . '/../Views/usuarios/index.php';
+    }
+
     public function atendimentos(): void
     {
         require __DIR__ . '/../Views/atendimentos/index.php';

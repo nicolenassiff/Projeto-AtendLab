@@ -27,6 +27,22 @@ class TiposAtendimentosController{
         return false;
     }
 
+    private function exigirAdmin(): bool {
+        if (($_SESSION['usuario']['perfil'] ?? null) !== 'admin') {
+            $this->json(['erro' => 'Acesso negado: apenas administradores podem gerenciar tipos de atendimento.'], 403);
+            return true;
+        }
+        return false;
+    }
+
+    private function exigirAdminOuAtendente(): bool {
+        if (!in_array($_SESSION['usuario']['perfil'] ?? null, ['admin', 'atendente'], true)) {
+            $this->json(['erro' => 'Acesso negado: apenas administradores e atendentes podem criar ou editar tipos de atendimento.'], 403);
+            return true;
+        }
+        return false;
+    }
+
     public function listar(): void{
         if ($this->barrarAluno()) return;
         
@@ -63,7 +79,7 @@ class TiposAtendimentosController{
     }
 
     public function criar(): void{
-        if ($this->barrarAluno()) return;
+        if ($this->exigirAdminOuAtendente()) return;
     
         $nome      = trim($_POST['nome']      ?? '');
         $descricao = trim($_POST['descricao'] ?? '');
@@ -89,7 +105,7 @@ class TiposAtendimentosController{
     }
 
     public function atualizar(): void{
-        if ($this->barrarAluno()) return;
+        if ($this->exigirAdminOuAtendente()) return;
 
         $id        = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
         $nome      = trim($_POST['nome']      ?? '');
@@ -119,7 +135,7 @@ class TiposAtendimentosController{
     }
 
     public function inativar(): void{
-        if ($this->barrarAluno()) return;
+        if ($this->exigirAdmin()) return;
 
         $id = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
  
@@ -137,7 +153,7 @@ class TiposAtendimentosController{
     }
 
     public function reativar(): void{
-        if ($this->barrarAluno()) return;
+        if ($this->exigirAdmin()) return;
 
         $id = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
  
@@ -155,7 +171,7 @@ class TiposAtendimentosController{
     }
 
     public function excluir(): void{
-        if ($this->barrarAluno()) return;
+        if ($this->exigirAdmin()) return;
 
         header('Content-Type: application/json; charset=utf-8');
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);

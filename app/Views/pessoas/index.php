@@ -7,7 +7,11 @@ require __DIR__ . '/../layouts/header.php';
         <h1 class="h3 mb-1">Pessoas atendidas</h1>
         <p class="text-secondary mb-0">Cadastro, edição e vinculação de usuários.</p>
     </div>
-    <button class="btn btn-success" type="button" onclick="novaPessoa()">Nova pessoa</button>
+    <?php if (($_SESSION['usuario']['perfil'] ?? '') === 'admin'): ?>
+    <button class="btn btn-success" type="button" onclick="novaPessoa()">
+        <i class="bi bi-plus-lg"></i> Nova pessoa
+    </button>
+    <?php endif; ?>
 </div>
 
 <div id="alerta"></div>
@@ -98,6 +102,14 @@ require __DIR__ . '/../layouts/header.php';
         abrirFormulario();
     }
 
+    function botoesAcaoPessoa(p) {
+        if (typeof perfilUsuario === 'undefined' || perfilUsuario !== 'admin') return '-';
+        const botaoStatus = p.status === 'ativo'
+            ? `<button class="btn btn-sm btn-outline-danger" onclick="inativarPessoa(${Number(p.id)})">Inativar</button>`
+            : `<button class="btn btn-sm btn-outline-success" onclick="reativarPessoa(${Number(p.id)})">Reativar</button>`;
+        return `<button class="btn btn-sm btn-outline-secondary me-1" onclick="editarPessoa(${Number(p.id)})">Editar</button>${botaoStatus}`;
+    }
+
     async function carregarPessoas() {
         try {
             const dados = AtendeLabApi.toList(await AtendeLabApi.get('pessoas', 'listar'));
@@ -112,12 +124,7 @@ require __DIR__ . '/../layouts/header.php';
             <td>${AtendeLabApi.escape(p.email)}</td>
             <td>${AtendeLabApi.escape(p.usuario_relacionado || 'Nenhum')}</td>
             <td><span class="badge ${p.status === 'ativo' ? 'text-bg-success' : 'text-bg-secondary'}">${AtendeLabApi.escape(p.status)}</span></td>
-            <td class="text-end">
-                <button class="btn btn-sm btn-outline-primary" onclick="editarPessoa(${Number(p.id)})">Editar</button>
-                ${p.status === 'ativo'
-                    ? `<button class="btn btn-sm btn-outline-danger" onclick="inativarPessoa(${Number(p.id)})">Inativar</button>`
-                    : `<button class="btn btn-sm btn-outline-success" onclick="reativarPessoa(${Number(p.id)})">Reativar</button>`}
-            </td>
+            <td class="text-end">${botoesAcaoPessoa(p)}</td>
         </tr>`).join('');
         } catch (error) { AtendeLabApi.showAlert('alerta', error.message, 'danger'); }
     }

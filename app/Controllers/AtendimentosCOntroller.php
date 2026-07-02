@@ -68,7 +68,7 @@ class AtendimentosController{
         
         $pessoaId      = filter_var($_POST['pessoa_id'] ?? null, FILTER_VALIDATE_INT);
         $tipoId        = filter_var($_POST['tipo_atendimento_id'] ?? null, FILTER_VALIDATE_INT);
-        $usuarioId     = filter_var($_POST['usuario_id'] ?? null, FILTER_VALIDATE_INT);
+        $usuarioId     = (int) ($_SESSION['usuario']['id'] ?? 0);
         $data          = $_POST['data_atendimento']  ?? '';
         $hora          = $_POST['hora_atendimento']  ?? '';
         $descricao     = trim($_POST['descricao']         ?? '');
@@ -171,15 +171,14 @@ class AtendimentosController{
         $id         = filter_input(INPUT_POST, 'id',                 FILTER_VALIDATE_INT);
         $pessoaId   = filter_input(INPUT_POST, 'pessoa_id',            FILTER_VALIDATE_INT);
         $tipoId     = filter_input(INPUT_POST, 'tipo_atendimento_id',  FILTER_VALIDATE_INT);
-        $usuarioId  = filter_input(INPUT_POST, 'usuario_id',           FILTER_VALIDATE_INT);
         $data       = trim($_POST['data_atendimento']  ?? '');
         $hora       = trim($_POST['hora_atendimento']  ?? '');
         $descricao  = trim($_POST['descricao']         ?? '');
 
-        if (!$id || !$pessoaId || !$tipoId || !$usuarioId || $data === '' || $hora === '') {
+        if (!$id || !$pessoaId || !$tipoId || $data === '' || $hora === '') {
             http_response_code(400);
             echo json_encode([
-                'erro' => 'id, pessoa_id, tipo_atendimento_id, usuario_id, data_atendimento e hora_atendimento são obrigatórios.'
+                'erro' => 'id, pessoa_id, tipo_atendimento_id, data_atendimento e hora_atendimento são obrigatórios.'
             ]);
             return;
         }
@@ -200,7 +199,6 @@ class AtendimentosController{
             $sql = 'UPDATE atendimentos
                     SET pessoa_id           = :pessoa_id,
                         tipo_atendimento_id = :tipo_id,
-                        usuario_id          = :usuario_id,
                         data_atendimento    = :data,
                         hora_atendimento    = :hora,
                         descricao           = :descricao
@@ -209,7 +207,6 @@ class AtendimentosController{
             $stmt = $this->pdo->prepare($sql);
             $stmt->bindValue(':pessoa_id',  $pessoaId,  PDO::PARAM_INT);
             $stmt->bindValue(':tipo_id',    $tipoId,    PDO::PARAM_INT);
-            $stmt->bindValue(':usuario_id', $usuarioId, PDO::PARAM_INT);
             $stmt->bindValue(':data',       $data);
             $stmt->bindValue(':hora',       $hora);
             $stmt->bindValue(':descricao',  $descricao ?: null);

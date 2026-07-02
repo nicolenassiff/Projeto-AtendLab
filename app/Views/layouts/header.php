@@ -29,7 +29,9 @@ $perfilUsuario = htmlspecialchars(
         | AtendeLab
     </title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="<?= $baseUrl ?>assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="<?= $baseUrl ?>assets/js/api.js"></script>
     <script>
         // Injeta o perfil do usuário globalmente no JS para travas no front-end
@@ -72,7 +74,7 @@ $perfilUsuario = htmlspecialchars(
                     <?php if (isset($_SESSION['usuario']['perfil']) && $_SESSION['usuario']['perfil'] === 'admin'): ?>
                         <li class="nav-item">
                             <a class="nav-link <?= $action === 'usuarios' ? 'active' : '' ?>" 
-                            href="<?= $baseUrl ?>?controller=usuarios&action=listar">
+                            href="<?= $baseUrl ?>?controller=frontend&action=usuarios">
                             Usuários
                             </a>
                         </li>

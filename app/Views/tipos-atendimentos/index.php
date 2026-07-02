@@ -8,7 +8,11 @@ require_once __DIR__ . '/../layouts/header.php';
         <h1 class="h3 mb-1">Tipos de atendimento</h1>
         <p class="text-secondary mb-0">Gerencie as categorias de serviços oferecidos.</p>
     </div>
-    <button class="btn btn-success" type="button" onclick="novoTipo()">Novo tipo</button>
+    <?php if (in_array($_SESSION['usuario']['perfil'] ?? '', ['admin', 'atendente'], true)): ?>
+    <button class="btn btn-success" type="button" onclick="novoTipo()">
+        <i class="bi bi-plus-lg"></i> Novo tipo
+    </button>
+    <?php endif; ?>
 </div>
 
 <div id="alerta"></div>
@@ -80,11 +84,25 @@ function novoTipo() {
     abrirFormulario();
 }
 
+function botoesAcaoTipo(t) {
+    if (typeof perfilUsuario === 'undefined' || perfilUsuario === 'aluno') return '-';
+
+    let botoes = `<button class="btn btn-sm btn-outline-secondary me-1" onclick="editarTipo(${Number(t.id)})">Editar</button>`;
+
+    if (perfilUsuario === 'admin') {
+        botoes += t.status === 'ativo'
+            ? `<button class="btn btn-sm btn-outline-danger" onclick="inativarTipo(${Number(t.id)})">Inativar</button>`
+            : `<button class="btn btn-sm btn-outline-success" onclick="reativarTipo(${Number(t.id)})">Reativar</button>`;
+    }
+
+    return botoes;
+}
+
 async function carregarTipos() {
     try {
         const dados = AtendeLabApi.toList(await AtendeLabApi.get('tipos', 'listar'));
         const tbody = document.getElementById('tabelaTipos');
-        
+
         if (!dados.length) {
             tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4">Nenhum tipo cadastrado.</td></tr>';
             return;
@@ -92,20 +110,14 @@ async function carregarTipos() {
 
         tbody.innerHTML = dados.map(t => `
             <tr>
-                <td>${AtendeLabApi.escape(t.id)}</td>
+                <td><strong>#${AtendeLabApi.escape(t.id)}</strong></td>
                 <td>${AtendeLabApi.escape(t.nome)}</td>
                 <td>
                     <span class="badge ${t.status === 'ativo' ? 'text-bg-success' : 'text-bg-secondary'}">
                         ${AtendeLabApi.escape(t.status)}
                     </span>
                 </td>
-                <td class="text-end">
-                    <button class="btn btn-sm btn-outline-primary" onclick="editarTipo(${Number(t.id)})">Editar</button>
-                    ${t.status === 'ativo'
-                        ? `<button class="btn btn-sm btn-outline-danger" onclick="inativarTipo(${Number(t.id)})">Inativar</button>`
-                        : `<button class="btn btn-sm btn-outline-success" onclick="reativarTipo(${Number(t.id)})">Reativar</button>`
-                    }
-                </td>
+                <td class="text-end">${botoesAcaoTipo(t)}</td>
             </tr>
         `).join('');
     } catch (error) {

@@ -9,15 +9,28 @@ class UsuariosController{
         $this->pdo = $pdo;
     }
 
+    private function exigirAdmin(): bool {
+        if (($_SESSION['usuario']['perfil'] ?? null) !== 'admin') {
+            http_response_code(403);
+            echo json_encode(['erro' => 'Acesso negado: apenas administradores podem gerenciar usuários.'], JSON_UNESCAPED_UNICODE);
+            return true;
+        }
+        return false;
+    }
+
     public function listar(): void{
-    $sql = 'SELECT id, nome
-            FROM usuarios
-            WHERE status = :status
-            ORDER BY nome ASC';
-    
+    header('Content-Type: application/json; charset=utf-8');
+
+    $todos = filter_input(INPUT_GET, 'todos', FILTER_VALIDATE_BOOLEAN);
+
+    $sql = 'SELECT id, nome, email, perfil, status
+            FROM usuarios'
+            . (!$todos ? ' WHERE status = :status' : '') .
+            ' ORDER BY nome ASC';
+
     try {
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute(['status' => 'ativo']);
+        $stmt->execute($todos ? [] : ['status' => 'ativo']);
         $usuarios = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         // Se o banco retornar vazio, garantimos um array vazio []
@@ -57,6 +70,7 @@ class UsuariosController{
     }
     public function criar(): void{
         header('Content-Type: application/json; charset=utf-8');
+        if ($this->exigirAdmin()) return;
 
         $nome = trim($_POST['nome'] ?? '');
         $email = trim($_POST['email'] ?? '');
@@ -115,6 +129,7 @@ class UsuariosController{
     public function atualizar(): void{
 
         header('Content-Type: application/json; charset=utf-8');
+        if ($this->exigirAdmin()) return;
 
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
         $nome = trim($_POST['nome'] ?? '');
@@ -162,8 +177,8 @@ class UsuariosController{
             $stmt->bindValue(':id', $id, PDO::PARAM_INT);
             $stmt->execute();
 
-            echo json_encode(['mensagem' => 'Usuário atualizado com sucesso.', JSON_UNESCAPED_UNICODE]);
-        } catch (PDEException $e) {
+            echo json_encode(['mensagem' => 'Usuário atualizado com sucesso.'], JSON_UNESCAPED_UNICODE);
+        } catch (PDOException $e) {
             http_response_code(500);
             echo json_encode(['erro' => 'Erro ao atualizar usuário.']);
         }
@@ -171,7 +186,8 @@ class UsuariosController{
 
     public function inativar(): void{
         header('Content-Type: application/json; charset=utf-8');
- 
+        if ($this->exigirAdmin()) return;
+
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
  
         if (!$id) {
@@ -198,8 +214,39 @@ class UsuariosController{
         }
     }
 
+    public function reativar(): void{
+        header('Content-Type: application/json; charset=utf-8');
+        if ($this->exigirAdmin()) return;
+
+        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+
+        if (!$id) {
+            http_response_code(400);
+            echo json_encode(['erro' => 'ID inválido.']);
+            return;
+        }
+
+        try {
+            $sql  = 'UPDATE usuarios SET status = :status WHERE id = :id';
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->bindValue(':status', 'ativo');
+            $stmt->bindValue(':id',     $id, PDO::PARAM_INT);
+            $stmt->execute();
+
+            echo json_encode(
+                ['mensagem' => 'Usuário reativado com sucesso.'],
+                JSON_UNESCAPED_UNICODE
+            );
+        } catch (PDOException $e) {
+            http_response_code(500);
+            echo json_encode(['erro' => 'Erro ao reativar usuário.']);
+        }
+    }
+
     public function excluir(): void{
         header('Content-type: application/json; charset=utf-8');
+        if ($this->exigirAdmin()) return;
+
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
         if (!$id) {
@@ -215,7 +262,7 @@ class UsuariosController{
             $stmt->execute();
 
             echo json_encode(['mensagem' => 'Usuário excluído com sucesso.'], JSON_UNESCAPED_UNICODE);
-        } catch (PDEException $e) {
+        } catch (PDOException $e) {
             http_response_code(500);
             echo json_encode(['erro' => 'Erro ao excluir usuário']);
         }
